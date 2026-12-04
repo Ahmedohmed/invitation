@@ -16,6 +16,8 @@
 </head>
 <body>
 <main class="page">
+  <div class="petal-layer" id="petals-near" aria-hidden="true"></div>
+  <div class="petal-layer is-far" id="petals-far" aria-hidden="true"></div>
   <div class="inv" id="inv">
 
     <div class="inv-stage">
@@ -83,6 +85,14 @@
 
   </div>
 </main>
+<button class="audio-btn is-idle" id="audio-toggle" type="button" aria-label="Play music" aria-pressed="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9.5v5h3.6L13 18.5v-13L7.6 9.5H4z"/>
+    <path class="wave" d="M16.2 9.2a4.2 4.2 0 0 1 0 5.6"/>
+    <path class="wave" d="M18.6 6.8a7.4 7.4 0 0 1 0 10.4"/>
+    <path class="slash" d="M4.5 4.5l15 15"/>
+  </svg>
+</button>
 <script src="./script.js"></script>
 </body>
 </html>

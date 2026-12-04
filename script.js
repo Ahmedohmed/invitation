@@ -64,7 +64,7 @@
   }
 
   /* ---------- entrance: rose petals and hearts ---------- */
-  var PETAL_FILLS = ['#6d1f2a', '#8a2f3a', '#a8485a', '#c98a9a', '#e2b9c1', '#b04a54'];
+  var PETAL_TONES = [['#d9a3b0', '#6d1f2a'], ['#e0b4bd', '#8a2f3a'], ['#c98a9a', '#4a1219'], ['#e6c2c8', '#a8485a'], ['#cf93a2', '#330b10']];
   var HEART_FILLS = ['#cf93a2', '#c07f90', '#e0b4bd'];
 
   function petal(layer, far) {
@@ -72,19 +72,22 @@
     var isHeart = Math.random() < (far ? 0.1 : 0.32);
     el.className = isHeart ? 'fall-heart' : 'petal';
     var inner = document.createElement('span');
-    var size = far ? 26 + Math.random() * 26 : 9 + Math.random() * 17;
+    var size = far ? 24 + Math.random() * 24 : 11 + Math.random() * 15;
     if (isHeart) {
       el.style.setProperty('--w', (far ? size * 0.7 : size * 0.85).toFixed(1) + 'px');
       el.style.setProperty('--fill', HEART_FILLS[(Math.random() * HEART_FILLS.length) | 0]);
       el.style.setProperty('--o', (far ? 0.12 + Math.random() * 0.1 : 0.18 + Math.random() * 0.22).toFixed(3));
     } else {
       el.style.setProperty('--w', size.toFixed(1) + 'px');
-      el.style.setProperty('--h', (size * (0.62 + Math.random() * 0.22)).toFixed(1) + 'px');
-      el.style.setProperty('--fill', PETAL_FILLS[(Math.random() * PETAL_FILLS.length) | 0]);
-      el.style.setProperty('--o', (far ? 0.1 + Math.random() * 0.12 : 0.26 + Math.random() * 0.34).toFixed(3));
+      el.style.setProperty('--h', (size * (1.08 + Math.random() * 0.34)).toFixed(1) + 'px');
+      var tone = PETAL_TONES[(Math.random() * PETAL_TONES.length) | 0];
+      el.style.setProperty('--c1', tone[0]);
+      el.style.setProperty('--c2', tone[1]);
+      el.style.setProperty('--o', (far ? 0.05 + Math.random() * 0.06 : 0.38 + Math.random() * 0.3).toFixed(3));
     }
-    el.style.setProperty('--x', (Math.random() * 100).toFixed(2) + '%');
-    el.style.setProperty('--dx', (Math.random() * 140 - 70).toFixed(0) + 'px');
+    var xPct = far ? Math.random() * 100 : (Math.random() < 0.5 ? Math.random() * 22 : 78 + Math.random() * 22);
+    el.style.setProperty('--x', xPct.toFixed(2) + '%');
+    el.style.setProperty('--dx', (far ? Math.random() * 120 - 60 : Math.random() * 46 - 23).toFixed(0) + 'px');
     el.style.setProperty('--rot', (Math.random() * 520 - 260).toFixed(0) + 'deg');
     el.style.setProperty('--d', (far ? 26 + Math.random() * 16 : 13 + Math.random() * 13).toFixed(1) + 's');
     el.style.setProperty('--delay', (-Math.random() * (far ? 40 : 22)).toFixed(1) + 's');

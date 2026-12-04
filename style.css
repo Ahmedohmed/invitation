@@ -420,11 +420,18 @@ a.inv-venue-body { color: inherit; }
     line-height: 1.35;
 }
 
-.inv-rsvp {
-    margin-top: 8px;
-    font-size: 34px;
+.inv-closing {
+    margin: 0;
+    font-family: 'InvSerif', Georgia, serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 2.2;
     letter-spacing: .34em;
     text-indent: .34em;
+    text-transform: uppercase;
+    color: #3b0f16;
+    opacity: .88;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .5), 0 -1px 0 rgba(59, 15, 22, .08);
 }
 
 @media (min-width: 768px) {
@@ -449,7 +456,7 @@ a.inv-venue-body { color: inherit; }
     .inv-script-lg { font-size: 64px; }
     .inv-date { font-size: 16px; }
     .inv-detail { font-size: 15px; }
-    .inv-rsvp { font-size: 42px; }
+    .inv-closing { font-size: 13px; letter-spacing: .38em; text-indent: .38em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

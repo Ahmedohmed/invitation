@@ -134,10 +134,12 @@ body { background: #efe7da; -webkit-text-size-adjust: 100%; }
 .inv-seal img { width: 96px; opacity: .95; }
 .inv-hint {
     position: absolute;
-    bottom: calc(7vh + env(safe-area-inset-bottom, 0px));
+    bottom: calc(8vh + env(safe-area-inset-bottom, 0px));
     left: 0;
     right: 0;
     margin: 0;
+    padding: 0 30px;
+    text-align: center;
     z-index: 5;
     font-family: 'InvSerif', Georgia, serif;
     font-size: 12px;
@@ -177,6 +179,7 @@ body { background: #efe7da; -webkit-text-size-adjust: 100%; }
 
 /* ---------- floating hearts ---------- */
 :root {
+    --petal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M12 0.7c4.9 1.7 9.4 6.4 9.9 11.8.5 5.5-2.7 11-7.9 14-1 .6-1.9.9-2 .9-.1 0-1-.3-2-.9-5.2-3-8.4-8.5-7.9-14C2.6 7.1 7.1 2.4 12 .7z'/%3E%3C/svg%3E");
     --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
 }
 .hearts {
@@ -464,9 +467,14 @@ a.inv-venue-body { color: inherit; }
     animation: petal-fall var(--d, 18s) linear var(--delay, 0s) infinite;
 }
 .petal span {
-    display: block; width: var(--w, 18px); height: var(--h, 14px);
-    border-radius: 64% 64% 52% 52% / 82% 82% 40% 40%;
-    background: var(--fill, #7d2b34); opacity: var(--o, .5);
+    display: block; width: var(--w, 18px); height: var(--h, 22px);
+    background:
+        linear-gradient(108deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, 0) 40%),
+        linear-gradient(100deg, rgba(48, 6, 14, 0) 45%, rgba(48, 6, 14, .34) 51%, rgba(48, 6, 14, 0) 63%),
+        radial-gradient(118% 112% at 33% 22%, var(--c1, #d9a3b0), var(--c2, #6d1f2a) 78%);
+    -webkit-mask: var(--petal) center / 100% 100% no-repeat;
+    mask: var(--petal) center / 100% 100% no-repeat;
+    opacity: var(--o, .5);
 }
 .fall-heart span {
     display: block; width: var(--w, 12px); height: var(--w, 12px);
@@ -474,7 +482,7 @@ a.inv-venue-body { color: inherit; }
     -webkit-mask: var(--heart) center / contain no-repeat;
     mask: var(--heart) center / contain no-repeat;
 }
-.petal-layer.is-far .petal span { filter: blur(3px); }
+.petal-layer.is-far .petal span { filter: blur(5px); }
 @keyframes petal-fall {
     0%   { transform: translate3d(0, -16vh, 0) rotate(0deg); }
     50%  { transform: translate3d(var(--dx, 40px), 52vh, 0) rotate(var(--rot, 180deg)); }

@@ -17,6 +17,15 @@
     inv.classList.add('is-open');
   } else {
     if (env) env.addEventListener('click', openInvite);
+    if (hint) {
+      hint.addEventListener('click', openInvite);
+      hint.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          openInvite();
+        }
+      });
+    }
     window.setTimeout(openInvite, 2000);
   }
 

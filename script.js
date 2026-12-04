@@ -35,8 +35,8 @@
       body.parentNode.replaceChild(link, body);
       var hint2 = document.createElement('span');
       hint2.className = 'inv-venue-open';
-      hint2.textContent = 'Open in maps';
-      venue.appendChild(hint2);
+      hint2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6.2 6.5-11a6.5 6.5 0 1 0-13 0C5.5 14.8 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Open in maps</span>';
+      link.appendChild(hint2);
       venue.classList.add('is-linked');
     }
   }
@@ -104,156 +104,115 @@
   }
 
   /* ---------- music ---------- */
-  var SRC = './music.mp3';
-  var XFADE = 0.8;
-  var VOL = 4.0;
-  var ctx = null, buf = null, master = null, started = false, muted = false, nextAt = 0, timer = null, loading = false;
-
-  function ensureCtx() {
-    if (ctx) return true;
-    var C = window.AudioContext || window.webkitAudioContext;
-    if (!C) return false;
-    try { ctx = new C(); } catch (e) { return false; }
-    master = ctx.createGain();
-    master.gain.value = 0.0001;
-    master.connect(ctx.destination);
-    return true;
-  }
-
-  function load() {
-    if (loading || buf) return;
-    loading = true;
-    fetch(SRC).then(function (r) { return r.arrayBuffer(); }).then(function (b) {
-      if (!ensureCtx()) return null;
-      return ctx.decodeAudioData(b);
-    }).then(function (b) { if (b) buf = b; }).catch(function () {});
-  }
-
-  function schedule(when) {
-    var d = buf.duration;
-    var s = ctx.createBufferSource();
-    s.buffer = buf;
-    var g = ctx.createGain();
-    s.connect(g);
-    g.connect(master);
-    var N = 32, fin = new Float32Array(N), fout = new Float32Array(N);
-    for (var i = 0; i < N; i++) {
-      var t = i / (N - 1);
-      fin[i] = Math.sin(t * Math.PI / 2);
-      fout[i] = Math.cos(t * Math.PI / 2);
-    }
-    g.gain.setValueCurveAtTime(fin, when, XFADE);
-    g.gain.setValueCurveAtTime(fout, when + d - XFADE, XFADE);
-    s.start(when);
-    s.stop(when + d + 0.05);
-    nextAt = when + d - XFADE;
-  }
-
-  function pump() {
-    if (!started || !buf || !ctx) return;
-    var now = ctx.currentTime;
-    var guard = 0;
-    while (nextAt < now + 2.5 && guard++ < 4) schedule(nextAt < now ? now + 0.05 : nextAt);
-  }
-
-  function rampTo(target, seconds) {
-    var t = ctx.currentTime;
-    master.gain.cancelScheduledValues(t);
-    master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
-    master.gain.linearRampToValueAtTime(Math.max(target, 0.0001), t + seconds);
-  }
-
-  function startMusic() {
-    if (started) return;
-    load();
-    if (!ensureCtx()) return;
-    if (ctx.state === 'suspended') ctx.resume();
-    if (!buf) {
-      var wait = window.setInterval(function () {
-        if (buf) { window.clearInterval(wait); startMusic(); }
-      }, 80);
-      return;
-    }
-    started = true;
-    muted = false;
-    nextAt = ctx.currentTime + 0.08;
-    rampTo(VOL, 1.1);
-    pump();
-    timer = window.setInterval(pump, 500);
-    syncButton();
-  }
-
-  function setMuted(m) {
-    muted = m;
-    if (!started) {
-      if (!m) startMusic();
-      syncButton();
-      return;
-    }
-    rampTo(m ? 0.0001 : VOL, m ? 0.4 : 0.7);
-    syncButton();
-  }
-
+  var audio = document.getElementById('music');
   var btn = document.getElementById('audio-toggle');
-  function syncButton() {
-    if (!btn) return;
-    btn.classList.toggle('is-muted', muted || !started);
-    btn.classList.toggle('is-idle', !started);
-    btn.setAttribute('aria-pressed', muted || !started ? 'true' : 'false');
-    btn.setAttribute('aria-label', started && !muted ? 'Mute music' : 'Play music');
+  var label = document.getElementById('audio-label');
+  var ctx = null, state = 'idle', fadeTimer = null;
+
+  function setState(s) {
+    state = s;
+    if (btn) {
+      btn.classList.toggle('is-muted', s !== 'playing');
+      btn.classList.toggle('is-idle', s === 'idle' || s === 'blocked');
+      if (s === 'playing') btn.classList.remove('is-hinting');
+      btn.setAttribute('aria-pressed', s === 'playing' ? 'false' : 'true');
+      btn.setAttribute('aria-label', s === 'playing' ? 'Mute music' : 'Play music');
+    }
+    if (label) {
+      label.textContent = s === 'playing' ? 'Sound on' : (s === 'muted' ? 'Sound off' : 'Tap for sound');
+    }
   }
-  syncButton();
+
+  function unlockCtx() {
+    if (!ctx) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (C) { try { ctx = new C(); } catch (e) { ctx = null; } }
+    }
+    if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    if (ctx) {
+      try {
+        var b = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = b;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (e) {}
+    }
+  }
+
+  function fadeLoop() {
+    if (fadeTimer) return;
+    fadeTimer = window.setInterval(function () {
+      if (!audio || audio.paused) return;
+      var d = audio.duration || 0, t = audio.currentTime, f = 0.5, v = 1;
+      if (d > 2 * f) {
+        if (t < f) v = t / f;
+        else if (t > d - f) v = (d - t) / f;
+      }
+      audio.volume = Math.max(0, Math.min(1, v));
+    }, 60);
+  }
+
+  function tryPlay() {
+    if (!audio) return;
+    var p;
+    try { p = audio.play(); } catch (e) { setState('blocked'); return; }
+    if (p && p.then) {
+      p.then(function () { setState('playing'); fadeLoop(); })
+       .catch(function () { setState('blocked'); });
+    } else {
+      setState('playing');
+      fadeLoop();
+    }
+  }
+
+  function pauseAudio() {
+    if (audio) { try { audio.pause(); } catch (e) {} }
+    setState('muted');
+  }
+
+  setState('idle');
 
   if (btn) {
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (!started) setMuted(false);
-      else setMuted(!muted);
+      e.preventDefault();
+      unlockCtx();
+      if (state === 'playing') pauseAudio(); else tryPlay();
     });
   }
 
-  function kick() {
-    if (reduce) return;
-    if (!started) startMusic();
-    else if (ctx && ctx.state === 'suspended') ctx.resume();
-    if (btn) btn.classList.remove('is-hinting');
+  function firstGesture() {
+    unlockCtx();
+    if (state !== 'playing' && state !== 'muted') tryPlay();
   }
 
   ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (type) {
     document.addEventListener(type, function (e) {
       if (btn && (e.target === btn || btn.contains(e.target))) return;
-      kick();
+      firstGesture();
     }, { passive: true });
   });
-  window.addEventListener('scroll', function () { if (!started) kick(); }, { passive: true });
 
-  // 1. try real autoplay on load
-  (function armAutoplay() {
-    if (reduce) return;
-    load();
-    if (!ensureCtx()) return;
-    var p = ctx.resume();
-    if (p && p.catch) p.catch(function () {});
-    window.setTimeout(function () {
-      if (ctx && ctx.state === 'running') startMusic();
-    }, 150);
-  })();
+  if (!reduce) tryPlay();
+  else setState('muted');
 
-  // 4. still blocked and untouched after a few seconds: a quiet tap hint
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && state === 'playing' && audio && audio.paused) tryPlay();
+  });
+
   window.setTimeout(function () {
-    if (!started && btn) {
-      btn.classList.remove('is-idle');
-      btn.classList.add('is-hinting');
-    }
-  }, 4200);
+    if (state !== 'playing' && btn) btn.classList.add('is-hinting');
+  }, 3600);
 
   window.__audio = function () {
     return {
-      state: ctx && ctx.state,
-      started: started, muted: muted,
-      gain: master ? master.gain.value : null,
-      time: ctx ? ctx.currentTime : null,
-      buffer: !!buf, duration: buf ? buf.duration : null
+      state: state,
+      paused: audio ? audio.paused : null,
+      time: audio ? +audio.currentTime.toFixed(2) : null,
+      duration: audio ? +(audio.duration || 0).toFixed(2) : null,
+      volume: audio ? +audio.volume.toFixed(2) : null,
+      ctx: ctx ? ctx.state : null
     };
   };
 })();

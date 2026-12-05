@@ -35,6 +35,8 @@ Pages serves the root of `main`, so publishing means committing the changed file
 
 This `source` branch holds the same files plus this README and the deploy script. Pages does not serve it.
 
+`video/` holds the source of the earlier 30s vertical video build, with its own README.
+
 ## How it works
 
 - The envelope fills the screen. Tapping it, or the TAP TO OPEN pill, opens the invitation; it also opens itself after two seconds.
